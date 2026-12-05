@@ -30,7 +30,8 @@ try {
       [rc.get(r.model_key), r.image_url, r.alt_en || null, r.license || 'unknown', r.provenance]); bump(q.rowCount ? 'images_new_in_review' : 'images_existing'); }
   const seenFw = new Set();
   for (const r0 of find('firmware')) { const r = { ...r0 }; if (seenFw.has(r.key)) r.key = r.key + '--' + slug(r.file_name); seenFw.add(r0.key); need(r, ['key', 'model_key', 'version', 'file_name', 'download_url'], 'firmware'); if (!rc.has(r.model_key)) throw new Error('firmware unknown model ' + r.model_key);
-    const ex = await c.query('SELECT id FROM firmware_files WHERE import_key=$1', [r.key]); if (ex.rowCount) { bump('firmware_existing'); continue; }
+    const scope = host(r.provenance.source_url) + '|' + r.model_key + '|' + r.file_name;
+    const ex = await c.query('SELECT id FROM firmware_files WHERE import_key=$1 OR source_scope=$2', [r.key, scope]); if (ex.rowCount) { bump('firmware_existing'); continue; }
     const ok = r.provenance.redistribution_ok === true;
     const ext = (r.file_name.match(/\.([A-Za-z0-9]{1,8})$/) || [])[1]?.toLowerCase() || null;
     // redistribution_ok true: register for platform-proxied delivery. Otherwise metadata only, no file row.
@@ -40,8 +41,17 @@ try {
     else bump('firmware_metadata_only');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(r.release_date || '') ? r.release_date : null;
     await c.query(`INSERT INTO firmware_files (stored_file_id, receiver_id, title_en, version, release_date, import_key, source_scope, provenance, status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'review')`,
-      [sf, rc.get(r.model_key), `${r.version} (${r.file_name})`, r.version, date, r.key, host(r.provenance.source_url) + '|' + r.model_key + '|' + r.file_name, r.provenance]); bump('firmware_new_in_review'); }
-  if (find('channel_files').length) bump('channel_files_in_dataset_not_imported_yet', find('channel_files').length);
+      [sf, rc.get(r.model_key), `${r.version} (${r.file_name})`, r.version, date, r.key, scope, r.provenance]); bump('firmware_new_in_review'); }
+  for (const r of find('channel_files')) { need(r, ['key', 'title_en', 'file_name', 'download_url'], 'channel file');
+    if (r.model_key && !rc.has(r.model_key)) throw new Error('channel file unknown model ' + r.model_key);
+    const scope = host(r.provenance.source_url) + '|' + (r.model_key || r.satellite || '') + '|' + r.file_name;
+    const ex = await c.query('SELECT id FROM channel_files WHERE import_key=$1 OR source_scope=$2', [r.key, scope]); if (ex.rowCount) { bump('channel_files_existing'); continue; }
+    const ext = (r.file_name.match(/\.([A-Za-z0-9]{1,8})$/) || [])[1]?.toLowerCase() || null;
+    const s = await c.query(`INSERT INTO stored_files (original_filename, extension, size_bytes, storage_mode, origin_url, rights_note, availability, provenance)
+      VALUES ($1,$2,$3,'direct',$4,$5,'unknown',$6) RETURNING id`, [r.file_name, ext, r.size_bytes || null, r.download_url, 'Publicly offered at source (provenance only, not a licence to re-serve): ' + r.provenance.source_url, r.provenance]);
+    await c.query(`INSERT INTO channel_files (stored_file_id, receiver_id, title_en, title_ar, kind, updated_on, satellites_note, import_key, source_scope, provenance, status) VALUES ($1,$2,$3,$4,'device_specific',$5,$6,$7,$8,$9,'review')`,
+      [s.rows[0].id, r.model_key ? rc.get(r.model_key) : null, r.title_en, r.title_ar || null, /^\d{4}-\d{2}-\d{2}$/.test(r.updated_date || '') ? r.updated_date : null, r.satellite || null, r.key, scope, r.provenance]);
+    bump('channel_files_registered_direct_no_copy'); bump('channel_files_new_in_review'); }
   if (dry) { await c.query('ROLLBACK'); console.log('DRY RUN rolled back'); } else await c.query('COMMIT');
 } catch (e) { await c.query('ROLLBACK'); console.error('IMPORT FAILED, nothing written:', e.message); process.exit(1); }
 console.log(stats); await c.end();
