@@ -25,7 +25,7 @@ export async function getHomeData(locale: 'ar' | 'en'): Promise<HomeData> {
       coalesce(CASE WHEN $1='ar' THEN m.name_ar END, m.name_en) AS manufacturer, c.name AS chipset, r.image_path
     FROM receivers r JOIN manufacturers m ON m.id=r.manufacturer_id LEFT JOIN chipsets c ON c.id=r.chipset_id
     WHERE r.deleted_at IS NULL AND r.status='published'
-    ORDER BY (r.id = (SELECT (value #>> '{}')::bigint FROM system_settings WHERE key='featured_receiver_id')) DESC NULLS LAST, r.updated_at DESC LIMIT 1`, [locale]);
+    ORDER BY (r.id = (SELECT (value #>> '{}')::bigint FROM system_settings WHERE key='featured_receiver_id')) DESC NULLS LAST, (r.image_path IS NOT NULL) DESC, r.updated_at DESC LIMIT 1`, [locale]);
   const l = await pool.query(`SELECT f.id, f.version, to_char(f.release_date,'YYYY-MM-DD') AS date, sf.size_bytes,
       coalesce(CASE WHEN $1='ar' THEN r.commercial_name_ar END, r.commercial_name_en) AS device,
       coalesce(CASE WHEN $1='ar' THEN m.name_ar END, m.name_en) AS manufacturer

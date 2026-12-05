@@ -27,19 +27,10 @@ const fmtSize = (n: number | string | null, t: Dict, loc: string) => {
   if (n == null) return null; const b = Number(n); const f = new Intl.NumberFormat(loc === 'ar' ? 'ar-EG-u-nu-latn' : 'en', { maximumFractionDigits: 1 });
   return b >= 1048576 ? `${f.format(b / 1048576)} ${t.mb}` : `${f.format(Math.max(b / 1024, 0.1))} ${t.kb}`;
 };
-// Detail routes land in phase 3. Until then cards carry no link, so nothing 404s.
-const DETAILS_READY = false;
+// Device pages exist; file detail pages land next, so only device cards carry a link for now.
 function hrefFor(r: Row, loc: string): string | null {
-  if (!DETAILS_READY) return null;
-  const b = `/${loc}`;
-  switch (r.doc_kind) {
-    case 'receiver': return r.slug ? `${b}/devices/${r.slug}` : null;
-    case 'firmware': case 'channelfile': case 'boot': case 'dump': case 'recovery': case 'tool': return `${b}/files/${r.doc_kind}/${r.entity_id}`;
-    case 'tutorial': return r.slug ? `${b}/tutorials/${r.slug}` : null;
-    case 'troubleshooting': return r.slug ? `${b}/troubleshooting/${r.slug}` : null;
-    case 'satellite': return r.slug ? `${b}/satellites/${r.slug}` : null;
-    default: return null;
-  }
+  if (r.doc_kind === 'receiver') return r.slug ? `/${loc}/devices/${r.slug}` : null;
+  return null;
 }
 
 export default function SearchClient({ locale, t, init }: { locale: Locale; t: Dict; init: Record<string, string> }) {

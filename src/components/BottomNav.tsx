@@ -21,7 +21,8 @@ export default function BottomNav({ locale, t }: { locale: Locale; t: Dict }) {
           <motion.div key={slug || 'home'} className={centre ? 'slot centre' : 'slot'} whileTap={reduce ? undefined : { scale: 0.9 }} transition={{ type: 'spring', stiffness: 500, damping: 26 }}>
             <Link href={href} className={(active ? 'act ' : '') + (centre ? 'ctr' : '')} aria-label={label} aria-current={active ? 'page' : undefined}>
               {active && !centre && <motion.span layoutId="bar-pill" className="pillbg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-              <Icon size={centre ? 25 : 22} filled={active} />
+              <Icon size={centre ? 24 : 21} filled={active} />
+              {!centre && <span className="nl">{label}</span>}
             </Link>
           </motion.div>
         );

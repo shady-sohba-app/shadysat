@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--disable-gpu'], headless: 'new' });
+const pg = await br.newPage(); await pg.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+pg.on('console', m => console.log('CONSOLE', m.type(), m.text().slice(0,300)));
+pg.on('pageerror', e => console.log('PAGEERROR', String(e).slice(0,400)));
+await pg.goto('http://localhost:3100/ar', { waitUntil: 'networkidle2' }); await new Promise(r=>setTimeout(r,2500));
+console.log('orb count', await pg.$$eval('.orb', n=>n.length));
+const box = await pg.$eval('.orb', n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}).catch(e=>String(e));
+console.log('box', box);
+await pg.evaluate(()=>document.querySelector('.orb')?.click()); await new Promise(r=>setTimeout(r,900));
+console.log('asst', await pg.$$eval('.asst', n=>n.length), 'asst-in', await pg.$$eval('.asst-in', n=>n.length));
+await br.close();

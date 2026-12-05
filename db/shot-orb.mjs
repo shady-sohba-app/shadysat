@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const [,, name, path, q='Prime', w='390', h='844'] = process.argv;
+const br = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required'], headless: 'new' });
+const pg = await br.newPage(); await pg.setViewport({ width: +w, height: +h, deviceScaleFactor: 2 });
+await pg.goto('http://localhost:3100'+path, { waitUntil: 'networkidle2' }); await new Promise(r=>setTimeout(r,2500));
+await pg.screenshot({ path: 'concept/'+name+'-closed.png' });
+await pg.evaluate(()=>document.querySelector('.orb')?.click()); await new Promise(r=>setTimeout(r,800));
+await pg.type('.asst-in', q, { delay: 30 }); await new Promise(r=>setTimeout(r,1600));
+await pg.screenshot({ path: 'concept/'+name+'-open.png' });
+await br.close();
