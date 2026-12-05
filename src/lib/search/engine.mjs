@@ -74,7 +74,8 @@ export async function search(db, p = {}) {
       + GREATEST(word_similarity(${qn}, d.title_en_norm), word_similarity(${qn}, d.title_ar_norm)) + 0.5 * word_similarity(${qn}, d.search_text) + (CASE WHEN d.downloadable THEN 0.15 ELSE 0 END)${kinds.length ? ` + (CASE WHEN d.doc_kind = ANY(${push(kinds)}) THEN 1.5 ELSE 0 END)` : ''})::float`;
   }
   const where = [match, ...filters].join(' AND ');
-  const sql = `SELECT d.entity_type, d.entity_id, d.doc_kind, d.title_ar, d.title_en, d.version, d.summary, d.published_at, d.size_bytes, d.ext, d.compat_status, d.downloadable, d.slug, d.stored_file_id, d.receiver_id,
+  const sql = `SELECT d.entity_type, d.entity_id, d.doc_kind, d.title_ar, d.title_en, d.version, d.summary, to_char(d.published_at,'YYYY-MM-DD') AS published_at, d.size_bytes, d.ext, d.compat_status, d.downloadable, d.slug, d.stored_file_id, d.receiver_id,
+      d.image_path, d.file_name, d.device_ar, d.device_en,
       ${score} AS score, d.title_norm, count(*) OVER ()::int AS total FROM search_documents d WHERE ${where} ORDER BY ${SORTS[sort].replace(/\b(score|published_at|title_norm|size_bytes)\b/g, (m) => (m === 'score' ? 'score' : 'd.' + m))} LIMIT ${limit} OFFSET ${offset}`;
   const { rows } = await db.query(sql, args);
   // facets: counts per kind with the same match + non-kind filters

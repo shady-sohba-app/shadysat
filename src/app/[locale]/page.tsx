@@ -6,6 +6,10 @@ import { getHomeData } from '@/lib/home';
 import { Rise } from '@/components/Motion';
 export const dynamic = 'force-dynamic';
 const nf = (l: string) => new Intl.NumberFormat(l === 'ar' ? 'ar-EG-u-nu-latn' : 'en');
+const df = (iso: string, l: string) => { const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat(l === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d))); };
+const sz = (n: number | string | null, l: string) => { if (n == null) return null; const b = Number(n);
+  return b >= 1048576 ? `${nf(l).format(Math.round(b / 104857.6) / 10)} ${l === 'ar' ? 'م.ب' : 'MB'}` : `${nf(l).format(Math.max(Math.round(b / 102.4) / 10, 0.1))} ${l === 'ar' ? 'ك.ب' : 'KB'}`; };
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; if (!isLocale(locale)) return null;
   const t = getDict(locale); const d = await getHomeData(locale); const f = nf(locale);
@@ -34,15 +38,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <div className="cols">
         <div>
           <div className="sec">{t.featured}</div>
-          <Rise i={3}><div className="hero"><div className="chip"><Radio size={18} /></div>
+          <Rise i={3}><div className="hero">
+            {d.featured?.image_path && <div className="heroimg"><img src={d.featured.image_path} alt={d.featured.name} /></div>}
             <div className="glass"><div>
               {d.featured ? (<><small>{d.featured.manufacturer}</small><strong>{d.featured.name}</strong><small>{d.featured.chipset ?? ''}</small></>)
                 : (<><small>{t.example}</small><strong>{t.empty_featured_title}</strong><small>{t.empty_featured_sub}</small></>)}
-            </div>{d.featured && <Link className="btn" href={`/${locale}/devices/${d.featured.slug}`}>{t.details}</Link>}</div></div></Rise>
+            </div>{d.featured && <span className="chip"><Radio size={18} /></span>}</div></div></Rise>
         </div>
         <div>
           <div className="sec">{t.latest_firmware}<Link href={`/${locale}/firmware`}><span>{t.view_all}</span></Link></div>
-          <Rise i={4}><div className="card empty"><b>{t.empty_generic}</b>{t.empty_generic_sub}</div></Rise>
+          <Rise i={4}>{d.latest.length ? (
+            <div className="card flist">{d.latest.map((x) => (
+              <div className="fitem" key={x.id}>
+                <div className="fi"><b dir="ltr">{x.version ?? ''}</b><span>{x.device}{x.manufacturer ? ` · ${x.manufacturer}` : ''}</span></div>
+                <div className="fm">{x.date && <span>{df(x.date, locale)}</span>}{sz(x.size_bytes, locale) && <span dir="ltr">{sz(x.size_bytes, locale)}</span>}</div>
+              </div>))}</div>
+          ) : (<div className="card empty"><b>{t.empty_generic}</b>{t.empty_generic_sub}</div>)}</Rise>
         </div>
       </div>
     </>

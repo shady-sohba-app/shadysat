@@ -18,11 +18,19 @@ function Mark({ text, re }: { text: string; re: RegExp | null }) {
   const parts = text.split(re);
   return <>{parts.map((p, i) => (i % 2 === 1 ? <mark key={i}>{p}</mark> : <span key={i}>{p}</span>))}</>;
 }
+const fmtDate = (iso: string, loc: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  return new Intl.DateTimeFormat(loc === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)));
+};
 const fmtSize = (n: number | string | null, t: Dict, loc: string) => {
   if (n == null) return null; const b = Number(n); const f = new Intl.NumberFormat(loc === 'ar' ? 'ar-EG-u-nu-latn' : 'en', { maximumFractionDigits: 1 });
   return b >= 1048576 ? `${f.format(b / 1048576)} ${t.mb}` : `${f.format(Math.max(b / 1024, 0.1))} ${t.kb}`;
 };
+// Detail routes land in phase 3. Until then cards carry no link, so nothing 404s.
+const DETAILS_READY = false;
 function hrefFor(r: Row, loc: string): string | null {
+  if (!DETAILS_READY) return null;
   const b = `/${loc}`;
   switch (r.doc_kind) {
     case 'receiver': return r.slug ? `${b}/devices/${r.slug}` : null;
@@ -152,17 +160,23 @@ export default function SearchClient({ locale, t, init }: { locale: Locale; t: D
           const ck = r.compat_status || 'none'; const Ci = ck === 'confirmed' ? ShieldCheck : ck === 'none' || ck === 'unverified' ? ShieldQuestion : ShieldAlert;
           const sz = fmtSize(r.size_bytes, t, locale);
           const showCompat = ['firmware', 'channelfile', 'boot', 'dump', 'recovery', 'tool'].includes(r.doc_kind);
+          const devName = r.doc_kind === 'receiver' ? null : (locale === 'ar' ? r.device_ar || r.device_en : r.device_en || r.device_ar);
           return (
-            <motion.article key={r.entity_type + r.entity_id} className="card rc" initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : Math.min(i, 8) * 0.03, duration: 0.2 }}>
-              <div className="rt"><span className={'kb k-' + r.doc_kind}>{t.kind[r.doc_kind as keyof typeof t.kind] ?? r.doc_kind}</span>{r.version && <span className="ver">{t.version} {r.version}</span>}</div>
+            <motion.article key={r.entity_type + r.entity_id} className={'card rc' + (r.image_path ? ' withimg' : '')} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : Math.min(i, 8) * 0.03, duration: 0.2 }}>
+              {r.image_path && <div className="rthumb"><img src={r.image_path} alt={title} loading="lazy" decoding="async" /></div>}
+              <div className="rcbody">
+              <div className="rt"><span className={'kb k-' + r.doc_kind}>{t.kind[r.doc_kind as keyof typeof t.kind] ?? r.doc_kind}</span>{r.version && r.version !== title && <span className="ver">{t.version} {r.version}</span>}</div>
               <h3><Mark text={title} re={re} /></h3>
+              {devName && <div className="rdev">{devName}</div>}
               {r.summary && <p><Mark text={r.summary.slice(0, 160)} re={re} /></p>}
               <div className="meta">
-                {r.published_at && <span>{t.date}: {new Date(r.published_at).toLocaleDateString(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB')}</span>}
+                {r.published_at && <span>{t.date}: {fmtDate(r.published_at, locale)}</span>}
                 {sz && <span>{t.size}: {sz}</span>}{r.ext && <span dir="ltr">.{r.ext}</span>}
                 {showCompat && <span className={'cp c-' + ck}><Ci size={13} />{t.compat[ck as keyof typeof t.compat]}</span>}
               </div>
+              {r.file_name && r.file_name !== title && <div className="fname" dir="ltr" title={r.file_name}>{r.file_name}</div>}
               <div className="acts">{href && <Link className="btn ghost" href={href}>{t.details}</Link>}{r.downloadable && r.stored_file_id && <a className="btn" href={`/api/download/${r.stored_file_id}`}><Download size={14} />{t.download}</a>}</div>
+              </div>
             </motion.article>);
         })}
         {data && rows.length < (data.total ?? 0) && <button className="btn more" disabled={more} onClick={() => run(rows.length)}>{more ? t.s_loading : t.view_all}</button>}
