@@ -42,7 +42,7 @@ export default function AssistantOrb({ locale, t }: { locale: Locale; t: Dict })
 
   return (
     <>
-      <button className="orb" onClick={() => setOpen((v) => !v)} aria-label={t.assistant_open} aria-expanded={open}>
+      <button className={open ? 'orb orb-hidden' : 'orb'} onClick={() => setOpen((v) => !v)} aria-label={t.assistant_open} aria-expanded={open}>
         {reduce
           ? <img src="/mascot/orb-still.png" alt="" width={60} height={60} />
           : <video src="/mascot/orb.webm" poster="/mascot/orb-still.png" autoPlay loop muted playsInline preload="metadata" aria-hidden />}
