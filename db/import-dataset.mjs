@@ -1,10 +1,11 @@
 // Usage: node db/import-dataset.mjs <dir> [--dry]. Idempotent. Everything lands as status 'review'. Nothing is published,
-// no image or firmware bytes are fetched. Firmware is registered in proxy mode (served through the platform later).
+// no image or firmware bytes are fetched. Firmware is registered for DIRECT delivery (origin file, no copy kept); we never copy or proxy without explicit recorded permission.
 import fs from 'node:fs'; import path from 'node:path'; import pg from 'pg';
 const dir = process.argv[2]; const dry = process.argv.includes('--dry');
 const find = (n) => { const f = fs.readdirSync(dir).find((x) => x.startsWith(n + '-') || x === n + '.json'); return f ? JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) : []; };
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const c = new pg.Client({ connectionString: process.env.DATABASE_URL || 'postgres://shadysat:shadysat@localhost:5433/shadysat' }); await c.connect();
+const host = (u) => { try { return new URL(u).host.toLowerCase(); } catch { return ''; } };
 const stats = {}; const bump = (k, n = 1) => (stats[k] = (stats[k] || 0) + n);
 const need = (r, ks, what) => { for (const k of ks) if (r[k] == null || r[k] === '') throw new Error(`${what} ${r.key || ''} missing ${k}`); if (!r.provenance?.source_url) throw new Error(`${what} ${r.key} missing provenance.source_url`); };
 await c.query('BEGIN');
@@ -35,11 +36,11 @@ try {
     // redistribution_ok true: register for platform-proxied delivery. Otherwise metadata only, no file row.
     let sf = null;
     if (ok) { const s = await c.query(`INSERT INTO stored_files (original_filename, extension, size_bytes, storage_mode, origin_url, rights_note, availability, provenance)
-      VALUES ($1,$2,$3,'proxy',$4,$5,'unknown',$6) RETURNING id`, [r.file_name, ext, r.size_bytes || null, r.download_url, 'Source states public download: ' + r.provenance.source_url, r.provenance]); sf = s.rows[0].id; bump('firmware_files_registered_proxy'); }
+      VALUES ($1,$2,$3,'direct',$4,$5,'unknown',$6) RETURNING id`, [r.file_name, ext, r.size_bytes || null, r.download_url, 'Publicly offered at source (provenance only, not a licence to re-serve): ' + r.provenance.source_url, r.provenance]); sf = s.rows[0].id; bump('firmware_registered_direct_no_copy'); }
     else bump('firmware_metadata_only');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(r.release_date || '') ? r.release_date : null;
-    await c.query(`INSERT INTO firmware_files (stored_file_id, receiver_id, title_en, version, release_date, import_key, provenance, status) VALUES ($1,$2,$3,$4,$5,$6,$7,'review')`,
-      [sf, rc.get(r.model_key), `${r.version} (${r.file_name})`, r.version, date, r.key, r.provenance]); bump('firmware_new_in_review'); }
+    await c.query(`INSERT INTO firmware_files (stored_file_id, receiver_id, title_en, version, release_date, import_key, source_scope, provenance, status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'review')`,
+      [sf, rc.get(r.model_key), `${r.version} (${r.file_name})`, r.version, date, r.key, host(r.provenance.source_url) + '|' + r.model_key + '|' + r.file_name, r.provenance]); bump('firmware_new_in_review'); }
   if (find('channel_files').length) bump('channel_files_in_dataset_not_imported_yet', find('channel_files').length);
   if (dry) { await c.query('ROLLBACK'); console.log('DRY RUN rolled back'); } else await c.query('COMMIT');
 } catch (e) { await c.query('ROLLBACK'); console.error('IMPORT FAILED, nothing written:', e.message); process.exit(1); }
