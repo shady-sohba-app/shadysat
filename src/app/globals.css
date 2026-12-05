@@ -145,3 +145,26 @@ svg{stroke-width:1.6}
 .pill b{font-weight:500;background:#f1f2f7}
 .fade{background:linear-gradient(to top,var(--bg) 55%,rgba(243,244,248,0))}
 .spanel{box-shadow:0 18px 44px rgba(58,63,88,.14),0 0 0 100vmax rgba(243,244,248,.9)}
+/* nav craft + motion */
+.bar{gap:2px}
+.bar .slot{display:grid;place-items:center}
+.bar a{position:relative;width:48px;height:48px;border-radius:18px;color:#9195a6}
+.bar a svg{position:relative;z-index:1}
+.bar a.act:not(.ctr){background:none;color:var(--slate);width:48px;height:48px;transform:none;box-shadow:none}
+.bar .pillbg{position:absolute;inset:3px;border-radius:16px;background:rgba(122,127,216,.14)}
+.bar a.ctr{width:56px;height:56px;border-radius:50%;transform:translateY(-10px);background:linear-gradient(145deg,#4f5577,#3a3f58);color:#fff;box-shadow:0 12px 24px rgba(58,63,88,.3),inset 0 1px 0 rgba(255,255,255,.18);transition:box-shadow .2s,transform .2s}
+.bar a.ctr:hover{transform:translateY(-12px);box-shadow:0 16px 30px rgba(58,63,88,.34),inset 0 1px 0 rgba(255,255,255,.18)}
+.bar a.ctr:not(.act){background:linear-gradient(145deg,#8d92c8,#7479b4)}
+@media(min-width:900px){
+ .topnav{background:#eaecf4;box-shadow:inset 0 1px 2px rgba(58,63,88,.06);padding:5px;gap:2px}
+ .topnav a,.topnav button{position:relative;background:none!important;color:#6a6e82}
+ .topnav a.cur{color:var(--slate)}
+ .topnav .tl{position:relative;z-index:1}
+ .tpill{position:absolute;inset:0;border-radius:99px;background:#fff;box-shadow:0 4px 12px rgba(58,63,88,.1)}
+}
+a.card,.q,.btn,.ib,.tabs button,.sitem,.drawer a,.sflt{transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .2s,background .2s}
+a.card:active,.q:active,.btn:active,.ib:active,.tabs button:active,.sitem:active,.drawer a:active,.sflt:active{transform:scale(.96)}
+a.card:hover{box-shadow:0 18px 40px rgba(58,63,88,.1)}
+.sk i{background:linear-gradient(100deg,#eceef4 30%,#f7f8fb 50%,#eceef4 70%);background-size:220% 100%;animation:sh 1.2s infinite}
+@keyframes shimmer{to{background-position:-220% 0}}
+@media(prefers-reduced-motion:reduce){.sk i{animation:none}}

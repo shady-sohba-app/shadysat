@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { Radio, FileDown, Download, Clock, Search, Tv, Wrench, Satellite, Cpu } from 'lucide-react';
+import { IReceiver as Radio, IFirmware as FileDown, IDownload as Download, IClock as Clock, ISearch as Search, sectionIcon } from '@/components/icons';
+import CountUp from '@/components/CountUp';
 import { getDict, isLocale, SECTIONS } from '@/i18n';
 import { getHomeData } from '@/lib/home';
 import { Rise } from '@/components/Motion';
-import { sectionIcon } from '@/components/icons';
 export const dynamic = 'force-dynamic';
 const nf = (l: string) => new Intl.NumberFormat(l === 'ar' ? 'ar-EG-u-nu-latn' : 'en');
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -23,7 +23,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <div className="grid4">
         {tiles.map(({ Icon, label, n, cap }, i) => (
           <Rise key={label} i={i}><div className="card tile"><div className="lab"><i><Icon size={15} /></i>{label}</div>
-            <div className="num">{f.format(n)}</div><div className="pill"><b className={n ? 'g' : ''}>{f.format(n)}</b>{cap}</div></div></Rise>
+            <div className="num"><CountUp n={n} locale={locale} /></div><div className="pill"><b className={n ? 'g' : ''}>{f.format(n)}</b>{cap}</div></div></Rise>
         ))}
       </div>
       <div className="sec">{t.quick_sections}</div>

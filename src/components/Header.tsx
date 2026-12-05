@@ -3,8 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Menu, Bell, X } from 'lucide-react';
-import { sectionIcon } from './icons';
+import { sectionIcon, IMenu as Menu, IBell as Bell, IClose as X } from './icons';
 import { SECTIONS, type Locale } from '@/i18n';
 import type { Dict } from '@/i18n';
 
@@ -29,7 +28,7 @@ export default function Header({ locale, t }: { locale: Locale; t: Dict }) {
         {SECTIONS.filter(([k]) => ['home', 'devices', 'firmware', 'channels', 'boot', 'tools', 'satellites', 'tutorials', 'troubleshooting'].includes(k)).map(([k, slug]) => {
           const href = `/${locale}${slug ? '/' + slug : ''}`;
           const cur = slug === '' ? path === href : path.startsWith(href);
-          return <Link key={k} href={href} className={cur ? 'cur' : ''}>{t.short[k as keyof typeof t.short]}</Link>;
+          return <Link key={k} href={href} className={cur ? 'cur' : ''}>{cur && <motion.span layoutId="top-pill" className="tpill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}<span className="tl">{t.short[k as keyof typeof t.short]}</span></Link>;
         })}
         <button onClick={() => setOpen(true)}>{t.more}</button>
       </nav>

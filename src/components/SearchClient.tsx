@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Search as SearchIcon, X, SlidersHorizontal, Download, Clock, TrendingUp, ShieldCheck, ShieldQuestion, ShieldAlert } from 'lucide-react';
+import { SlidersHorizontal, ShieldCheck, ShieldQuestion, ShieldAlert } from 'lucide-react';
+import { ISearch as SearchIcon, IClose as X, IDownload as Download, IClock as Clock, ITrend as TrendingUp } from './icons';
 import type { Dict, Locale } from '@/i18n';
 import type { Row, SearchResult } from '@/lib/search/engine.mjs';
 import { normalize, tokenize, arabicInsensitiveRegex } from '@/lib/search/normalize.mjs';

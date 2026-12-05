@@ -1,13 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, FileDown, Home, Radio, Heart } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ISearch, IFirmware, IHome, IReceiver, IHeart } from './icons';
 import type { Dict, Locale } from '@/i18n';
 export default function BottomNav({ locale, t }: { locale: Locale; t: Dict }) {
-  const path = usePathname() || '';
+  const path = usePathname() || ''; const reduce = useReducedMotion();
   const items = [
-    { slug: 'search', Icon: Search, label: t.nav_search }, { slug: 'firmware', Icon: FileDown, label: t.nav_files },
-    { slug: '', Icon: Home, label: t.nav_home }, { slug: 'devices', Icon: Radio, label: t.nav_devices }, { slug: 'favorites', Icon: Heart, label: t.nav_favorites },
+    { slug: 'search', Icon: ISearch, label: t.nav_search }, { slug: 'firmware', Icon: IFirmware, label: t.nav_files },
+    { slug: '', Icon: IHome, label: t.nav_home }, { slug: 'devices', Icon: IReceiver, label: t.nav_devices }, { slug: 'favorites', Icon: IHeart, label: t.nav_favorites },
   ];
   return (
     <><div className="fade" aria-hidden />
@@ -15,7 +16,15 @@ export default function BottomNav({ locale, t }: { locale: Locale; t: Dict }) {
       {items.map(({ slug, Icon, label }) => {
         const href = `/${locale}${slug ? '/' + slug : ''}`;
         const active = slug === '' ? path === href : path.startsWith(href);
-        return <Link key={slug} href={href} className={active ? 'act' : ''} aria-label={label} aria-current={active ? 'page' : undefined}><Icon size={slug === '' ? 24 : 22} strokeWidth={1.9} /></Link>;
+        const centre = slug === '';
+        return (
+          <motion.div key={slug || 'home'} className={centre ? 'slot centre' : 'slot'} whileTap={reduce ? undefined : { scale: 0.9 }} transition={{ type: 'spring', stiffness: 500, damping: 26 }}>
+            <Link href={href} className={(active ? 'act ' : '') + (centre ? 'ctr' : '')} aria-label={label} aria-current={active ? 'page' : undefined}>
+              {active && !centre && <motion.span layoutId="bar-pill" className="pillbg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              <Icon size={centre ? 25 : 22} filled={active} />
+            </Link>
+          </motion.div>
+        );
       })}
     </nav></>
   );
