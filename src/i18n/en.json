@@ -161,5 +161,6 @@
   "assistant_intro": "Type a device or firmware name and the assistant answers from the SHADY SAT catalogue.",
   "assistant_ph": "e.g. Echolink Prime or V155",
   "assistant_empty": "No matching results yet. Try another name.",
-  "assistant_note": "The assistant is not affiliated with any manufacturer. Everything comes from this site catalogue."
+  "assistant_note": "The assistant is not affiliated with any manufacturer. Everything comes from this site catalogue.",
+  "open_device": "Open device"
 }

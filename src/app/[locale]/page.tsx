@@ -39,11 +39,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div>
           <div className="sec">{t.featured}</div>
           <Rise i={3}><div className="hero">
-            {d.featured?.image_path && <div className="heroimg"><img src={d.featured.image_path} alt={d.featured.name} /></div>}
+            <div className="heroimg">{d.featured?.image_path
+              ? <img src={d.featured.image_path} alt={d.featured.name} />
+              : <span className="noimg hero-noimg" />}</div>
             <div className="glass"><div>
               {d.featured ? (<><small>{d.featured.manufacturer}</small><strong>{d.featured.name}</strong><small>{d.featured.chipset ?? ''}</small></>)
                 : (<><small>{t.example}</small><strong>{t.empty_featured_title}</strong><small>{t.empty_featured_sub}</small></>)}
-            </div>{d.featured && <span className="chip"><Radio size={18} /></span>}</div></div></Rise>
+            </div>{d.featured && <Link className="btn" href={`/${locale}/devices/${d.featured.slug}`}>{t.open_device}</Link>}</div></div></Rise>
         </div>
         <div>
           <div className="sec">{t.latest_firmware}<Link href={`/${locale}/firmware`}><span>{t.view_all}</span></Link></div>
